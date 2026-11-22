@@ -21,9 +21,10 @@
 <link rel="stylesheet" href="{{ cssUrl }}">
 {% if previewCssUrl %}<link rel="stylesheet" href="{{ previewCssUrl }}">
 {% endif %}
-{% if site.logo %}<link rel="icon" href="{{ site.url.media(site.logo.path) }}">
-{% else %}<link rel="icon" href="{{ faviconHref(site) }}">
-{% endif %}
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 {% if meta.og %}
 <meta property="og:site_name" content="{{ site.name }}">
 <meta property="og:locale" content="{{ site.locale }}">

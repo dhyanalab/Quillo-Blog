@@ -6,6 +6,7 @@ import path from "node:path";
 import { Readable } from "node:stream";
 import { isSourceName, zipFiles } from "../render/code.js";
 import { ogImageFile } from "../render/og.js";
+import { ICON_NAMES, iconFile, PNG_ICONS } from "../render/favicon.js";
 import * as schema from "../render/schema.js";
 import { AD_PLACES } from "../store/ads.js";
 import { contentDisposition, isHttpUrl, isoToYmd, rfc822, xmlText } from "../render/util.js";
@@ -15,6 +16,7 @@ import { createPresenter, createRenderMemo } from "./present.js";
 import { renderSlots, splitForSlot } from "./slots.js";
 import { isLegalSlug } from "./site.js";
 import { siteDesign } from "../design.js";
+import { faviconSvg } from "./views.js";
 import { clearAppCookie, clientIp, createRateLimiter, isAdminPath, isBot, readCookie, safeEq, sameOrigin, takeClient } from "./security.js";
 import { hasControlChars, isEmail, isSafeLocalPath, maskEmail, normalizeEmail } from "./validate.js";
 
@@ -711,6 +713,30 @@ export function publicRoutes(app, ctx) {
     }
     lines.push(`Sitemap: ${site.blogUrl}/sitemap.xml`);
     return c.text(`${lines.join("\n")}\n`);
+  });
+
+  // Site icons at fixed addresses, for browsers and for search results (which need a square icon, a multiple of 48 px, at an
+  // address that doesn't change). Made from the logo in Settings, or from the generated mark when there is no logo.
+  const iconSource = (site) => {
+    const file = site.logo?.path && site.logo.kind !== "file" ? path.resolve(ctx.mediaDir, site.logo.path) : null;
+    if (file && file.startsWith(ctx.mediaDir + path.sep) && fs.existsSync(file)) return { key: site.logo.path, input: file };
+    const svg = faviconSvg(site);
+    return { key: svg, input: Buffer.from(svg) };
+  };
+  for (const name of ICON_NAMES) {
+    app.get(`/${name}`, async (c) => {
+      const icon = await iconFile(iconSource(ctx.site()), name).catch(() => null);
+      if (!icon) return c.text("Not found", 404);
+      const headers = { "Content-Type": icon.type, "Cache-Control": "public, max-age=86400", ETag: icon.etag };
+      if (notModified(c, icon.etag)) return c.body(null, 304, headers);
+      return c.body(c.req.method === "HEAD" ? null : icon.body, 200, headers);
+    });
+  }
+  app.get("/site.webmanifest", (c) => {
+    const site = ctx.site();
+    const icons = ["favicon-192x192.png", "favicon-512x512.png"].map((n) => ({ src: `/${n}`, sizes: `${PNG_ICONS[n]}x${PNG_ICONS[n]}`, type: "image/png" }));
+    const manifest = { name: site.title, short_name: site.title, start_url: `${base}/`, display: "browser", background_color: "#ffffff", icons };
+    return c.body(JSON.stringify(manifest), 200, { "Content-Type": "application/manifest+json; charset=utf-8", "Cache-Control": "public, max-age=86400" });
   });
 
   // IndexNow key file (keyLocation in pings points here).

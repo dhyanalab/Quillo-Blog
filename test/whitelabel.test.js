@@ -81,7 +81,7 @@ describe("first-run setup names the blog", () => {
     assert.match(html, /<li class="foot-powered">Powered by Quillo<\/li>/);
     assert.match(html, /<meta property="og:locale" content="en_US">/);
     assert.match(html, /placeholder="Search the posts"/);
-    assert.match(html, /<link rel="icon" href="data:image\/svg\+xml,[^"]*TW/);
+    assert.match(html, /<link rel="icon" href="\/favicon.ico" sizes="48x48">/);
     assert.doesNotMatch(html, /IoT Studio|ESP32|Arduino/);
     assert.doesNotMatch(html, /Your brand here/, "a new blog shows no empty sponsor boxes");
   });
