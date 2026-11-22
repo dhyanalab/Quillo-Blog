@@ -4,6 +4,17 @@ All notable changes to Quillo are listed here. Versions follow [Semantic Version
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-11-22
+
+### Fixed
+
+- **Your blog's icon now shows in Google results.** Google showed a plain globe because the icon was the uploaded logo at its `/media` address, at any size. Google only uses icons that are square, a multiple of 48 px and at an address that doesn't change.
+  - Quillo now makes the icons from your logo and serves them at fixed addresses: `/favicon.ico` (16, 32 and 48 px), `/favicon-96x96.png`, `/favicon-192x192.png`, `/favicon-512x512.png` and `/apple-touch-icon.png`.
+  - Without a logo, they show your blog's mark.
+  - Every public page links to them, and to a new `/site.webmanifest`.
+  - A new logo gives new icons straight away.
+  - After updating, ask Google to recrawl your home page: Search Console > URL Inspection > Request indexing. The icon in results can take a few days to change.
+
 ## [1.1.1] - 2026-11-19
 
 These fixes were already running on the IoT Studio blog. This release brings them into Quillo.
